@@ -5,7 +5,7 @@
  */
 export const home = {
   eyebrow: 'Personal Portfolio',
-  titleLead: "Hey, I'm",
+  titleLead: 'Hey',
   titleAccent: 'Arya',
   role: 'Videographer & Video Editor · Cybersecurity Enthusiast',
   intro:

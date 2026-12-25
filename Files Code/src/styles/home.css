@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Home / hero — intro copy + playing-card ID badge on a HEY ARYA lanyard
+   Home / hero — intro copy + interactive ID badge on a HEY ARYA lanyard
    ========================================================================== */
 
 .hero {
@@ -62,6 +62,13 @@
   color: var(--c-ivory);
 }
 
+/* Crimson full stop rendered decoratively so the heading text stays "Hey Arya" */
+.hero__title-line--accent::after {
+  content: '.';
+  color: var(--c-crimson-bright);
+  text-shadow: 0 0 30px rgba(184, 32, 50, 0.55);
+}
+
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .hero__title-line em {
     background: linear-gradient(
@@ -76,13 +83,6 @@
     -webkit-text-fill-color: transparent;
     color: transparent;
   }
-}
-
-.hero__title-dot {
-  display: inline-block;
-  margin-left: 0.02em;
-  color: var(--c-crimson-bright);
-  text-shadow: 0 0 30px rgba(184, 32, 50, 0.55);
 }
 
 .hero__role {
@@ -124,7 +124,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: clamp(22px, 3.4vh, 34px);
+  margin-top: clamp(20px, 3.4vh, 34px);
 }
 
 .hero__tags .chip {
@@ -141,171 +141,151 @@
   min-width: 0;
 }
 
-/* Zero-height anchor at the very top of the section so the lanyard hangs
-   from the top edge of the viewport and the whole badge can swing from it. */
-.id-anchor {
+/* Zero-size anchor at the top-centre of the section. Everything hanging from
+   the lanyard is positioned in this coordinate space from the top edge. */
+.id-stage {
   position: absolute;
   top: calc(-1 * var(--hero-top));
   left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  justify-content: center;
-}
-
-.id-swing {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 0%;
-  will-change: transform;
-}
-
-/* ---- Lanyard -------------------------------------------------------------- */
-.lanyard {
-  position: relative;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: none;
-  pointer-events: none;
+  width: 0;
+  height: 0;
 }
 
-.lanyard__strap {
-  position: relative;
-  width: 36px;
+/* Invisible probe that lets the physics read the responsive --strap-h value */
+.id-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
   height: var(--strap-h);
-  overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    #07080b 0%,
-    #171a22 18%,
-    #2a2e3a 38%,
-    #1b1e27 56%,
-    #12141b 78%,
-    #06070a 100%
-  );
-  box-shadow:
-    inset 0 -10px 14px -8px rgba(0, 0, 0, 0.7),
-    0 14px 28px -13px rgba(0, 0, 0, 0.85);
-}
-
-/* Crimson stitched edges */
-.lanyard__strap::before,
-.lanyard__strap::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(216, 58, 78, 0.9) 0 5px,
-    transparent 5px 10px
-  );
-  opacity: 0.85;
-}
-
-.lanyard__strap::before {
-  left: 4px;
-}
-
-.lanyard__strap::after {
-  right: 4px;
-}
-
-.lanyard__print {
-  position: absolute;
-  inset: 0 7px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  overflow: hidden;
-  color: rgba(244, 241, 234, 0.92);
-}
-
-.lanyard__chunk {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-  writing-mode: vertical-rl;
-  font-size: 0.57rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.lanyard__suit {
-  font-size: 0.68rem;
-  color: #ee9aa4;
-}
-
-.lanyard__gloss {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 8px;
-  width: 5px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.16),
-    rgba(255, 255, 255, 0.02)
-  );
+  visibility: hidden;
   pointer-events: none;
 }
 
-.lanyard__clip {
-  flex: none;
+/* ---- Lanyard ribbon (dynamic SVG drawn by the physics loop) --------------- */
+.lanyard-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 1px;
+  height: 1px;
+  max-width: none; /* stage is zero-size; don't let the global svg cap collapse it */
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lanyard-ribbon {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 0.75;
+}
+
+.lanyard-ribbon__gloss {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lanyard-ribbon__stitch {
+  fill: none;
+  stroke: #d83a4e;
+  stroke-width: 1.05;
+  stroke-dasharray: 4.5 3.6;
+  stroke-linecap: round;
+  opacity: 0.82;
+}
+
+.lanyard-ribbon__print {
+  font-family: var(--font-body);
+  font-size: 8.2px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  fill: rgba(244, 241, 234, 0.9);
+}
+
+/* Metal strap clamp + swivel hook, positioned along the ribbon by GSAP */
+.id-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
   width: 40px;
   height: 58px;
-  margin-top: -1px;
-  overflow: visible;
+  pointer-events: none;
   filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.55));
-}
-
-/* ---- Hanging hardware wrappers -------------------------------------------- */
-.id-tilt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: -29px;
   will-change: transform;
 }
 
-.id-enter {
-  display: flex;
-  justify-content: center;
-  will-change: transform, opacity;
+.id-clip__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.id-card-wrap {
-  position: relative;
-  z-index: 1;
+/* ---- Hanging pivot (physics transform + 3D perspective) ------------------- */
+.id-pivot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
   width: var(--card-w);
+  height: calc(var(--card-w) * 1.4);
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
 }
 
-/* ---- The ID card / playing card ------------------------------------------- */
-.id-card {
+.id-pivot.is-dragging {
+  cursor: grabbing;
+}
+
+.id-card-flip {
   position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---- The ID card / playing card faces ------------------------------------- */
+.id-card {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   width: 100%;
-  aspect-ratio: 5 / 7;
-  padding: 38px 15px 12px;
+  height: 100%;
   border-radius: 22px;
   overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background:
     radial-gradient(120% 85% at 50% 0%, #272b37 0%, #15171f 46%, #0b0c11 100%);
   box-shadow:
     0 46px 90px -34px rgba(0, 0, 0, 0.95),
     0 18px 36px -20px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.id-card--front {
+  padding: 38px 15px 12px;
+  transform: rotateY(0deg);
+  background:
+    radial-gradient(120% 85% at 50% 0%, #272b37 0%, #15171f 46%, #0b0c11 100%);
+}
+
+.id-card--back {
+  padding: 0;
+  transform: rotateY(180deg);
+  background: #efe2c8;
 }
 
 /* Metallic gradient rim */
@@ -339,6 +319,93 @@
   pointer-events: none;
 }
 
+.id-card--back::after {
+  display: none;
+}
+
+/* King of Hearts court artwork fills the whole back face */
+.id-back__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* In-card flip control — present on both faces, hidden face is inert */
+.id-card__flip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 234, 0.28);
+  background: rgba(9, 10, 15, 0.62);
+  color: var(--c-ivory);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.id-card__flip svg {
+  display: block;
+  transition: transform 0.55s var(--ease-out);
+}
+
+.id-card--back .id-card__flip {
+  background: rgba(28, 19, 16, 0.84);
+  border-color: rgba(216, 175, 101, 0.74);
+  color: #fbf4e4;
+  box-shadow:
+    0 4px 12px rgba(40, 20, 8, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) {
+  .id-card__flip:hover {
+    background: rgba(184, 32, 50, 0.9);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: scale(1.06);
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .id-card__flip:hover svg {
+    transform: rotate(180deg);
+  }
+
+  .id-card--back .id-card__flip:hover {
+    background: #a51c2f;
+    border-color: #e6c481;
+  }
+}
+
+.id-card__flip:active {
+  transform: scale(0.95);
+}
+
+.id-card__flip:focus-visible {
+  outline: 2px solid var(--c-ivory);
+  outline-offset: 3px;
+}
+
 /* Sweeping light sheen on hover */
 .id-card__sheen {
   position: absolute;
@@ -360,7 +427,7 @@
 }
 
 @media (hover: hover) {
-  .id-card-wrap:hover .id-card__sheen {
+  .id-pivot:hover .id-card__sheen {
     transform: rotate(10deg) translateX(560%);
   }
 }
@@ -460,7 +527,6 @@
 .id-card__photo-frame {
   position: absolute;
   inset: 0;
-  padding: 3px;
   border-radius: 14px;
   background: var(--metal-soft);
   box-shadow:
@@ -469,13 +535,47 @@
   overflow: hidden;
 }
 
-.id-card__photo-frame img {
+/* Blurred cover backdrop fills the wide window behind the full portrait */
+.id-card__photo-backdrop {
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #090a0e;
+}
+
+.id-card__photo-blur {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 16%;
+  object-position: 50% 20%;
+  transform: scale(1.2);
+  filter: blur(15px) brightness(0.52) saturate(1.2);
+  pointer-events: none;
+}
+
+/* Complete, uncropped portrait — contained inside the frame */
+.id-card__photo-portrait {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 11px;
-  filter: saturate(0.93) contrast(1.04);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.id-card__photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 50%;
+  border-radius: 8px;
+  filter: saturate(0.96) contrast(1.03)
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -487,12 +587,18 @@
   background:
     linear-gradient(
       180deg,
-      rgba(8, 9, 13, 0.12) 0%,
+      rgba(8, 9, 13, 0.08) 0%,
       transparent 26%,
-      transparent 58%,
-      rgba(8, 9, 13, 0.86) 100%
+      transparent 54%,
+      rgba(8, 9, 13, 0.84) 100%
     ),
-    linear-gradient(90deg, rgba(116, 26, 40, 0.24) 0%, transparent 46%);
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 13, 0.32) 0%,
+      transparent 22%,
+      transparent 78%,
+      rgba(8, 9, 13, 0.32) 100%
+    );
   pointer-events: none;
 }
 
@@ -677,7 +783,7 @@
 }
 
 /* ==========================================================================
-   Responsive: stacked hero below 1000px
+   Responsive: stacked hero below 1000px — lanyard + card above the copy
    ========================================================================== */
 @media (max-width: 999.98px) {
   .hero {
@@ -697,7 +803,21 @@
     padding-bottom: var(--hero-bottom);
   }
 
+  .hero__visual {
+    order: -1;
+    align-self: auto;
+    flex: none;
+    width: 100%;
+    /* Reserve the full hanging height: strap + clip gap + card, minus the
+       top padding the visual column already sits below. */
+    height: calc(
+      var(--strap-h) + 41px + var(--card-w) * 1.4 - var(--hero-top)
+    );
+    min-height: 0;
+  }
+
   .hero__content {
+    order: 2;
     max-width: 640px;
   }
 
@@ -705,24 +825,8 @@
     font-size: clamp(3rem, 11.4vw, 5rem);
   }
 
-  .hero__visual {
-    align-self: auto;
-    width: 100%;
-  }
-
-  .id-anchor {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-  }
-
   .hero__scroll {
     display: none;
-  }
-
-  .id-swing {
-    transform-origin: 50% 0%;
   }
 }
 
@@ -753,8 +857,11 @@
   }
 
   .id-card {
-    padding: 36px 13px 11px;
     border-radius: 20px;
+  }
+
+  .id-card--front {
+    padding: 36px 13px 11px;
   }
 
   .id-card__name {
@@ -785,5 +892,10 @@
 @media (prefers-reduced-motion: reduce) {
   .id-card__sheen {
     display: none;
+  }
+
+  .id-card__flip,
+  .id-card__flip svg {
+    transition: none;
   }
 }
