@@ -1,0 +1,249 @@
+/* ==========================================================================
+   Ambient backdrop, grain, custom cursor, sound toggle
+   ========================================================================== */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--c-obsidian);
+}
+
+.ambient__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(20px);
+}
+
+.ambient__glow--crimson {
+  width: min(1100px, 120vw);
+  height: min(900px, 100vh);
+  top: -34vh;
+  right: -22vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(116, 26, 40, 0.55),
+    rgba(116, 26, 40, 0.16) 48%,
+    transparent 74%
+  );
+}
+
+.ambient__glow--silver {
+  width: min(900px, 100vw);
+  height: min(800px, 90vh);
+  bottom: -32vh;
+  left: -26vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(197, 199, 206, 0.1),
+    rgba(197, 199, 206, 0.03) 50%,
+    transparent 72%
+  );
+}
+
+.ambient__glow--crimson-low {
+  width: min(680px, 80vw);
+  height: min(680px, 80vh);
+  top: 48%;
+  left: 38%;
+  background: radial-gradient(
+    closest-side,
+    rgba(184, 32, 50, 0.1),
+    transparent 70%
+  );
+}
+
+/* Faint diamond lattice */
+.ambient__lattice {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(197, 199, 206, 0.05) 0 1px,
+      transparent 1px 56px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(197, 199, 206, 0.05) 0 1px,
+      transparent 1px 56px
+    );
+  -webkit-mask-image: radial-gradient(
+    ellipse 85% 70% at 50% 32%,
+    #000 0%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 85% 70% at 50% 32%,
+    #000 0%,
+    transparent 78%
+  );
+  opacity: 0.7;
+}
+
+/* Oversized suit glyphs drifting very slowly */
+.ambient__glyph {
+  position: absolute;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1;
+  user-select: none;
+  will-change: transform;
+}
+
+.ambient__glyph--spade {
+  top: 12%;
+  left: -4%;
+  font-size: clamp(280px, 36vw, 540px);
+  color: rgba(197, 199, 206, 0.035);
+  transform: rotate(-14deg);
+}
+
+.ambient__glyph--diamond {
+  bottom: -8%;
+  right: -3%;
+  font-size: clamp(300px, 38vw, 580px);
+  color: rgba(184, 32, 50, 0.07);
+  transform: rotate(12deg);
+}
+
+/* Film grain */
+.ambient__grain {
+  position: absolute;
+  inset: -40px;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Vignette to keep edges deep obsidian */
+.ambient__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 100% at 50% 45%,
+    transparent 55%,
+    rgba(5, 6, 9, 0.72) 100%
+  );
+}
+
+/* ==========================================================================
+   Custom cursor (fine pointers only, enabled by JS class)
+   ========================================================================== */
+.cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  .cursor {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-cursor);
+    display: block;
+    pointer-events: none;
+  }
+
+  .cursor__dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    background: var(--c-crimson-bright);
+    box-shadow: 0 0 12px rgba(216, 58, 78, 0.9);
+  }
+
+  .cursor__ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 241, 234, 0.5);
+    background: transparent;
+    transition:
+      width 0.28s var(--ease-out),
+      height 0.28s var(--ease-out),
+      margin 0.28s var(--ease-out),
+      background-color 0.28s ease,
+      border-color 0.28s ease;
+  }
+
+  .cursor.is-hover .cursor__ring {
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border-color: rgba(244, 241, 234, 0.85);
+    background: rgba(244, 241, 234, 0.07);
+  }
+
+  .cursor.is-down .cursor__ring {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+
+  .cursor.is-hidden {
+    opacity: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Sound toggle
+   ========================================================================== */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(244, 241, 234, 0.03);
+  color: var(--c-muted);
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sound-toggle:hover {
+  color: var(--c-ivory);
+  border-color: var(--line-strong);
+}
+
+.sound-toggle.is-on {
+  color: #f3b4bd;
+  border-color: rgba(184, 32, 50, 0.65);
+  background: rgba(184, 32, 50, 0.16);
+  box-shadow: 0 0 22px -8px rgba(184, 32, 50, 0.8);
+}
+
+.sound-toggle--pill {
+  width: auto;
+  height: 38px;
+  padding: 0 15px 0 13px;
+  gap: 9px;
+}
+
+.sound-toggle__text {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Mobile / small-screen navigation: the draggable Gear menu
+   ========================================================================== */
+
+/* ---- Launcher button ------------------------------------------------------ */
+.gear-trigger {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--c-ivory);
+  background: rgba(13, 14, 19, 0.72);
+  border: 1px solid rgba(197, 199, 206, 0.24);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    0 14px 34px -12px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(244, 241, 234, 0.1);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gear-trigger:hover,
+.gear-trigger:active {
+  border-color: rgba(244, 241, 234, 0.5);
+}
+
+.gear-trigger__art {
+  width: 28px;
+  height: 28px;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.gear-trigger:hover .gear-trigger__art {
+  transform: rotate(50deg);
+}
+
+.gear-trigger__gear {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.gear-trigger__hub {
+  fill: rgba(184, 32, 50, 0.9);
+  stroke: rgba(244, 241, 234, 0.4);
+  stroke-width: 1;
+}
+
+.gear-trigger__lines {
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+@media (min-width: 900px) {
+  .gear-trigger {
+    display: none;
+  }
+}
+
+/* ---- Overlay -------------------------------------------------------------- */
+.gear-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.gear-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      rgba(184, 32, 50, 0.16) 0%,
+      rgba(8, 9, 13, 0.86) 46%,
+      rgba(6, 7, 10, 0.95) 100%
+    );
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(125%);
+}
+
+.gear-overlay__close,
+.gear-overlay__sound {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 4;
+}
+
+.gear-overlay__close {
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--c-ivory);
+  border: 1px solid rgba(197, 199, 206, 0.24);
+  background: rgba(16, 17, 22, 0.7);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.gear-overlay__close:hover {
+  border-color: rgba(244, 241, 234, 0.6);
+  background: rgba(23, 26, 34, 0.9);
+}
+
+.gear-overlay__sound {
+  left: 18px;
+  height: 44px;
+  background: rgba(16, 17, 22, 0.7);
+}
+
+.gear-overlay__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 72px 14px 20px;
+  /* Let taps on the empty backdrop reach .gear-overlay__backdrop to close. */
+  pointer-events: none;
+}
+
+/* ---- Gear stage ----------------------------------------------------------- */
+.gear-stage {
+  position: relative;
+  flex: none;
+  width: min(88vw, 57vh, 448px);
+  aspect-ratio: 1 / 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  pointer-events: auto;
+}
+
+.gear-ring {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.gear-ring svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.65));
+  overflow: visible;
+}
+
+.gear-options {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gear-option-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 78px;
+  margin-left: -48px;
+  margin-top: -39px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Crisp label bubbles — sit above the ring artwork and never rotate */
+.gear-option {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 86px;
+  height: 68px;
+  padding: 6px 4px;
+  border-radius: 24px;
+  color: var(--c-silver);
+  background: linear-gradient(180deg, #1b1f29 0%, #12141b 100%);
+  border: 1px solid rgba(197, 199, 206, 0.24);
+  box-shadow:
+    0 12px 26px -14px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(244, 241, 234, 0.09);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gear-option:hover {
+  border-color: rgba(244, 241, 234, 0.5);
+  color: var(--c-ivory);
+}
+
+.gear-option.is-selected {
+  color: var(--c-white);
+  background: linear-gradient(155deg, #d03245 0%, #b82032 46%, #741a28 100%);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 16px 32px -12px rgba(184, 32, 50, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.gear-option__suit {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.gear-option.is-selected .gear-option__suit {
+  color: var(--c-white) !important;
+}
+
+.gear-option__label {
+  font-family: var(--font-body);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Centre SELECT button */
+.gear-select {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 31%;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  color: var(--c-ivory);
+  background:
+    radial-gradient(circle at 34% 26%, #2e3340 0%, #14161d 52%, #0a0b10 100%);
+  border: 1px solid rgba(197, 199, 206, 0.4);
+  box-shadow:
+    0 0 0 7px rgba(8, 9, 13, 0.72),
+    0 0 0 8px rgba(197, 199, 206, 0.16),
+    0 20px 36px -12px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gear-select::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1px dashed rgba(197, 199, 206, 0.22);
+  pointer-events: none;
+}
+
+.gear-select:hover {
+  border-color: rgba(244, 241, 234, 0.75);
+}
+
+.gear-select:active {
+  background:
+    radial-gradient(circle at 34% 26%, #3a2028 0%, #1c1014 56%, #0a0b10 100%);
+  box-shadow:
+    0 0 0 7px rgba(8, 9, 13, 0.72),
+    0 0 0 8px rgba(184, 32, 50, 0.55),
+    0 14px 26px -12px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.gear-select__main {
+  font-family: var(--font-body);
+  font-size: clamp(0.62rem, 2.6vw, 0.76rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  line-height: 1;
+}
+
+.gear-select__dest {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 4vw, 1.2rem);
+  line-height: 1;
+  color: #e9b8bf;
+}
+
+/* Hint line under the dial */
+.gear-hint {
+  margin-top: 18px;
+  max-width: 34ch;
+  text-align: center;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+
+.gear-hint strong {
+  color: var(--c-silver);
+  font-weight: 700;
+}
+
+.gear-hint__sep {
+  margin-inline: 5px;
+  color: var(--c-crimson-bright);
+}
+
+.gear-hint__touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .gear-hint__mouse {
+    display: none;
+  }
+
+  .gear-hint__touch {
+    display: inline;
+  }
+
+  .gear-hint__touch-sep {
+    display: none;
+  }
+}
+
+@media (max-height: 540px) {
+  .gear-overlay__content {
+    padding-top: 56px;
+    padding-bottom: 8px;
+  }
+
+  .gear-stage {
+    width: min(84vw, 72vh, 420px);
+  }
+
+  .gear-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-trigger__art {
+    transition: none;
+  }
+}
