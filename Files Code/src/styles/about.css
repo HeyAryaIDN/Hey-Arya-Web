@@ -1,5 +1,5 @@
 /* ==========================================================================
-   About — two fanned cards (5s physical shuffle) + two written blocks
+   About — playing-card shuffle fan + interactive card description boxes
    ========================================================================== */
 
 .about {
@@ -27,16 +27,32 @@
   max-width: 800px;
 }
 
+/* Desktop: Videography (left) — card fan (centre) — Cyber Security (right) */
 .about__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 78px);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(16px, 2.4vw, 38px);
+}
+
+.about-block--videography {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.about__fan {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.about-block--cybersecurity {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 /* ---- Fanned cards --------------------------------------------------------- */
 .about__fan {
-  --fan-card-w: clamp(196px, 18vw, 264px);
+  --fan-card-w: clamp(220px, 19.5vw, 280px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -50,13 +66,13 @@
   left: 50%;
   width: 92%;
   aspect-ratio: 1 / 1;
-  max-width: 480px;
+  max-width: 440px;
   transform: translate(-50%, -54%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(184, 32, 50, 0.24) 0%,
-    rgba(184, 32, 50, 0.08) 44%,
+    rgba(184, 32, 50, 0.2) 0%,
+    rgba(184, 32, 50, 0.07) 44%,
     transparent 68%
   );
   filter: blur(14px);
@@ -65,42 +81,48 @@
 
 .about-fan__stage {
   position: relative;
-  width: calc(var(--fan-card-w) * 1.96);
-  height: calc(var(--fan-card-w) * 1.46 + 46px);
+  width: calc(var(--fan-card-w) * 2);
+  height: calc(var(--fan-card-w) * 1.68);
   max-width: 100%;
+  perspective: 1400px;
+  transform-style: preserve-3d;
 }
 
-/* Faint card-back resting behind the two face cards */
-.about-fan__ghost {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 0;
-  width: calc(var(--fan-card-w) * 1.5);
-  aspect-ratio: 5 / 7;
-  transform: translate(-50%, -50%) rotate(15deg) scale(0.96);
-  border-radius: 18px;
-  overflow: hidden;
-  opacity: 0.55;
-  pointer-events: none;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
-}
-
-.about-fan__ghost svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* Slight overlap: ~18% at mid-height. The caption stays inside the left
-   ~70% of each card (see `.fan-card__caption` right inset) so the card in
-   the back slot keeps its full title readable while it is overlapped. */
+/* Slight overlap. The caption stays inside the left ~70% of each card so the
+   card in the back slot keeps its full title readable while overlapped. */
 .fan-card {
   position: absolute;
   top: 50%;
   left: 50%;
   width: var(--fan-card-w);
   aspect-ratio: 5 / 7;
+  transform-style: preserve-3d;
   will-change: transform;
+}
+
+.fan-card__flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Red-tinted foreground shadow — opacity/scale crossfaded with the shuffle */
+.fan-card__aura {
+  position: absolute;
+  inset: 4px;
+  border-radius: 18px;
+  background: rgba(184, 32, 50, 0.18);
+  box-shadow:
+    0 26px 64px -14px rgba(216, 58, 78, 0.72),
+    0 10px 32px -8px rgba(184, 32, 50, 0.52),
+    0 0 44px rgba(184, 32, 50, 0.28);
+  filter: blur(5px);
+  opacity: 0.15;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: opacity, transform;
 }
 
 .fan-card__face {
@@ -109,9 +131,25 @@
   border-radius: 18px;
   overflow: hidden;
   background: #0c0d12;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow:
     0 38px 68px -28px rgba(0, 0, 0, 0.96),
     0 16px 30px -18px rgba(0, 0, 0, 0.85);
+}
+
+.fan-card__face--front {
+  transform: rotateY(0deg) translateZ(0.5px);
+}
+
+.fan-card__face--back {
+  transform: rotateY(180deg) translateZ(0.5px);
+}
+
+.fan-card__face--back svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Metallic rim */
@@ -195,8 +233,6 @@
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
-/* Caption sits in the left ~71% of the card. The right inset keeps the text
-   clear of the neighbouring card even when this card is in the back slot. */
 .fan-card__caption {
   position: absolute;
   left: 16px;
@@ -205,8 +241,6 @@
   z-index: 2;
 }
 
-/* Circular suit seal in the bottom-right corner (may tuck under the
-   neighbouring card when this card is behind — like a corner ornament). */
 .fan-card__seal {
   position: absolute;
   right: 14px;
@@ -254,12 +288,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
-  font-size: 0.6rem;
+  margin-top: 10px;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--c-muted);
+  white-space: nowrap;
 }
 
 .about-fan__note svg {
@@ -267,75 +302,200 @@
   flex: none;
 }
 
-/* ---- Written blocks ------------------------------------------------------- */
-.about__copy {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(18px, 2.2vw, 26px);
-  min-width: 0;
-}
-
+/* ---- Playing-card description boxes --------------------------------------- */
 .about-block {
   position: relative;
-  padding: clamp(22px, 2.4vw, 30px) clamp(22px, 2.6vw, 34px) clamp(22px, 2.4vw, 28px);
-  border-radius: 22px;
-  border: 1px solid var(--line);
+  perspective: 1000px;
+  min-width: 0;
+  padding: 5px;
+}
+
+.about-block__tilt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: clamp(20px, 2vw, 28px) clamp(20px, 2.1vw, 28px) clamp(18px, 1.9vw, 26px);
+  border-radius: 20px;
+  border: 1px solid rgba(197, 199, 206, 0.2);
   background: linear-gradient(
     155deg,
-    rgba(23, 26, 34, 0.74) 0%,
-    rgba(12, 13, 18, 0.62) 100%
+    rgba(23, 26, 34, 0.88) 0%,
+    rgba(11, 12, 17, 0.94) 100%
   );
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  overflow: hidden;
-  transition: border-color 0.35s ease;
+  box-shadow:
+    0 26px 50px -28px rgba(0, 0, 0, 0.96),
+    0 10px 24px -16px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    border-color 0.4s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
 }
 
-.about-block:hover {
-  border-color: rgba(197, 199, 206, 0.26);
-}
-
-/* Crimson spine */
-.about-block::before {
+/* Metallic card rim */
+.about-block__tilt::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 28px;
-  bottom: 28px;
-  width: 2px;
-  border-radius: 2px;
+  inset: 0;
+  z-index: 5;
+  padding: 1.4px;
+  border-radius: inherit;
+  background: var(--metal);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+/* Inner hairline frame with crimson corner accents */
+.about-block__frame {
+  position: absolute;
+  inset: 7px;
+  z-index: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(197, 199, 206, 0.12);
+  pointer-events: none;
+  transition: border-color 0.4s var(--ease-out);
+}
+
+.about-block__frame::before,
+.about-block__frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(216, 58, 78, 0.6);
+  border-style: solid;
+  transition: border-color 0.4s var(--ease-out);
+}
+
+.about-block__frame::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 14px;
+}
+
+.about-block__frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: 14px;
+}
+
+/* Sweeping light reflection on hover */
+.about-block__glare {
+  position: absolute;
+  top: -45%;
+  bottom: -45%;
+  left: -70%;
+  z-index: 1;
+  width: 52%;
   background: linear-gradient(
-    180deg,
-    var(--c-crimson-bright) 0%,
-    rgba(184, 32, 50, 0) 100%
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.09) 46%,
+    rgba(255, 255, 255, 0.03) 64%,
+    transparent 100%
   );
+  transform: rotate(10deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.85s var(--ease-out),
+    opacity 0.5s var(--ease-out);
 }
 
-.about-block::after {
-  content: '';
+@media (hover: hover) {
+  .about-block:hover .about-block__tilt {
+    border-color: rgba(216, 58, 78, 0.42);
+    box-shadow:
+      0 32px 60px -28px rgba(0, 0, 0, 0.98),
+      0 14px 30px -14px rgba(184, 32, 50, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .about-block:hover .about-block__tilt::before {
+    opacity: 0.85;
+  }
+
+  .about-block:hover .about-block__frame {
+    border-color: rgba(197, 199, 206, 0.22);
+  }
+
+  .about-block:hover .about-block__frame::before,
+  .about-block:hover .about-block__frame::after {
+    border-color: var(--c-crimson-bright);
+  }
+
+  .about-block:hover .about-block__glare {
+    transform: rotate(10deg) translateX(620%);
+    opacity: 1;
+  }
+}
+
+/* Playing-card corner indices */
+.about-block__corner {
   position: absolute;
-  top: -70px;
-  right: -70px;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(184, 32, 50, 0.15), transparent 68%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 0.86;
+  color: rgba(244, 241, 234, 0.66);
   pointer-events: none;
 }
 
+.about-block__corner .suit {
+  font-size: 0.5rem;
+  color: var(--c-crimson-bright) !important;
+}
+
+.about-block--cybersecurity .about-block__corner .suit {
+  color: var(--c-silver) !important;
+}
+
+.about-block__corner--tl {
+  top: 11px;
+  left: 13px;
+}
+
+.about-block__corner--br {
+  right: 13px;
+  bottom: 11px;
+  transform: rotate(180deg);
+}
+
 .about-block__head {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+  padding-inline: 18px;
 }
 
 .about-block__icon {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   color: var(--c-ivory);
   background: linear-gradient(
     160deg,
@@ -351,68 +511,91 @@
 .about-block__num {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   line-height: 1;
   color: rgba(197, 199, 206, 0.38);
 }
 
 .about-block__title {
-  margin-top: 16px;
-  font-size: clamp(1.65rem, 2.3vw, 2.05rem);
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+  font-size: clamp(1.4rem, 1.8vw, 1.85rem);
   font-weight: 600;
   line-height: 1.05;
   color: var(--c-ivory);
 }
 
 .about-block__text {
+  position: relative;
+  z-index: 2;
   max-width: 56ch;
   margin-top: 10px;
-  font-size: 0.95rem;
-  line-height: 1.82;
+  font-size: clamp(0.83rem, 0.9vw, 0.93rem);
+  line-height: 1.75;
   color: #a9adb7;
 }
 
 .about-block__tagline {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 16px;
-  font-size: 0.6rem;
+  margin-top: auto;
+  padding-top: 15px;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--c-silver);
 }
 
 .about-block__tagline-line {
-  width: 26px;
+  width: 24px;
   height: 1px;
+  flex: none;
   background: var(--c-crimson-bright);
 }
 
 /* ==========================================================================
-   Responsive
+   Responsive — stacked order: playing-card fan → Videography → Cyber Security
    ========================================================================== */
 @media (max-width: 999.98px) {
   .about__grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(34px, 6vw, 50px);
+    gap: clamp(24px, 4vw, 40px);
+  }
+
+  .about__fan,
+  .about-block--videography,
+  .about-block--cybersecurity {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .about__fan {
-    --fan-card-w: clamp(204px, 38vw, 264px);
+    --fan-card-w: clamp(200px, 30vw, 260px);
   }
 
-  .about__copy {
-    max-width: 680px;
+  .about-block {
     width: 100%;
+    max-width: 680px;
     margin-inline: auto;
+  }
+
+  .about-block__title {
+    font-size: clamp(1.55rem, 3vw, 1.95rem);
+  }
+
+  .about-block__text {
+    font-size: 0.95rem;
   }
 }
 
 @media (max-width: 599.98px) {
   .about__fan {
-    --fan-card-w: clamp(150px, 45vw, 208px);
+    --fan-card-w: clamp(140px, 44vw, 200px);
   }
 
   .about-fan__glow {
@@ -420,7 +603,7 @@
   }
 
   .fan-card__face,
-  .about-fan__ghost {
+  .fan-card__aura {
     border-radius: 15px;
   }
 
@@ -461,18 +644,26 @@
   }
 
   .about-fan__note {
-    margin-top: 10px;
-    font-size: 0.56rem;
-    letter-spacing: 0.17em;
+    margin-top: 8px;
+    font-size: 0.54rem;
+    letter-spacing: 0.16em;
   }
 
   .about-block {
-    border-radius: 20px;
-    padding: 20px 20px 22px;
+    padding: 4px;
+  }
+
+  .about-block__tilt {
+    padding: 22px 24px 22px;
+    border-radius: 18px;
+  }
+
+  .about-block__head {
+    padding-inline: 14px;
   }
 
   .about-block__title {
-    margin-top: 14px;
+    margin-top: 12px;
   }
 
   .about-block__text {

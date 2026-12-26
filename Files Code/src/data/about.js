@@ -31,6 +31,8 @@ export const about = {
   blocks: [
     {
       id: 'videography',
+      rank: 'A',
+      suit: 'heart',
       icon: 'camera',
       title: 'Videography',
       text: "I'm a videographer and video editor passionate about capturing stories through visual storytelling. I enjoy turning ideas and moments into meaningful visuals, combining creativity, composition, and editing to create engaging cinematic experiences.",
@@ -38,6 +40,8 @@ export const about = {
     },
     {
       id: 'cybersecurity',
+      rank: 'K',
+      suit: 'spade',
       icon: 'shield',
       title: 'Cyber Security',
       text: "With a strong interest in cybersecurity, I'm continuously exploring and deepening my understanding of information security, computer systems, networking, system analysis, vulnerability assessment, and the technologies behind digital infrastructure. I enjoy learning about security, solving complex problems, and building a safer digital world.",
