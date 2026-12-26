@@ -180,7 +180,7 @@ Put images/videos in `public/media/portfolio/` and reference them with a root-re
 
 ### Home profile photo
 
-`home.profile` points at two WebP files in `public/media/profile/` (`arya-profile.webp`, `arya-profile@2x.webp`). The badge crops the photo to a portrait window, so replace both files with the same names (or update `src`, `srcSet`, `sizes` and `alt` in `src/data/home.js`). All text on the lanyard and ID badge (rank, suit, name, role, specialties, footer codes, lanyard text/repeat) is in `home.js` under `idCard`, `lanyard` and `ctas`.
+`home.profile` points at two WebP files in `public/media/profile/` (`arya-profile.webp`, `arya-profile@2x.webp`). The front badge uses the full portrait without cropping; replace both files with the same names (or update `src`, `srcSet`, `sizes` and `alt` in `src/data/home.js`). The lanyard/card can be dragged with pointer or touch, and the card flip control reveals the supplied Ace of Spades King portrait on its reverse. Front-side badge copy and lanyard text are in `home.js` under `idCard`, `lanyard` and `ctas`.
 
 ### About fan cards
 

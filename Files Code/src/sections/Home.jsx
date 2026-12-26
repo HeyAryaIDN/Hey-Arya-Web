@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { gsap, useGSAP } from '../animations/gsap';
 import { Icon } from '../components/Icons';
 import { Suit } from '../components/Suit';
@@ -77,23 +77,54 @@ function LanyardClip() {
   );
 }
 
-function Lanyard({ text, suit, repeat }) {
-  const chunks = Array.from({ length: repeat });
+function Lanyard({ text, pathRef, rootRef }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const strapPath = `lanyard-path-${uid}`;
   return (
-    <div className="lanyard" aria-hidden="true">
+    <div className="lanyard" ref={rootRef} aria-hidden="true">
       <div className="lanyard__strap">
-        <div className="lanyard__print">
-          {chunks.map((_, index) => (
-            <span className="lanyard__chunk" key={index}>
-              <span>{text}</span>
-              <Suit
-                name={index % 2 === 0 ? suit : 'heart'}
-                className="lanyard__suit"
-              />
-            </span>
-          ))}
-        </div>
-        <span className="lanyard__gloss" />
+        <svg
+          className="lanyard__strap-svg"
+          viewBox="0 0 240 300"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id={`${strapPath}-metal`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#07080b" />
+              <stop offset="0.2" stopColor="#171a22" />
+              <stop offset="0.43" stopColor="#2a2e3a" />
+              <stop offset="0.56" stopColor="#1b1e27" />
+              <stop offset="0.8" stopColor="#12141b" />
+              <stop offset="1" stopColor="#06070a" />
+            </linearGradient>
+            <path
+              id={strapPath}
+              ref={pathRef}
+              d="M120 0 C120 100 120 200 120 300"
+            />
+          </defs>
+          <use
+            href={`#${strapPath}`}
+            className="lanyard__strap-ribbon"
+            stroke={`url(#${strapPath}-metal)`}
+          />
+          <use
+            href={`#${strapPath}`}
+            className="lanyard__strap-stitch"
+            transform="translate(-14 0)"
+          />
+          <use
+            href={`#${strapPath}`}
+            className="lanyard__strap-stitch"
+            transform="translate(14 0)"
+          />
+          <text className="lanyard__strap-print">
+            <textPath href={`#${strapPath}`} startOffset="4">
+              {`${text}  ♠  ${text}  ♥  ${text}  ♠  ${text}`}
+            </textPath>
+          </text>
+        </svg>
       </div>
       <LanyardClip />
     </div>
@@ -224,75 +255,125 @@ function CardChip() {
 /* The playing-card ID badge                                           */
 /* ------------------------------------------------------------------ */
 
-function IdCard({ data, profile, enterRef }) {
+function CardFlipButton({ flipped, onClick, side }) {
   return (
-    <div className="id-tilt" data-id-tilt>
+    <button
+      className="id-card__flip"
+      type="button"
+      aria-label={`Show ${flipped ? 'front' : 'back'} of ID card`}
+      aria-pressed={flipped}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+    >
+      <Icon name="rotate" size={16} />
+      <span className="sr-only">{`Flip card from ${side}`}</span>
+    </button>
+  );
+}
+
+function IdCard({ data, profile, enterRef, tiltRef, flipped, onFlip }) {
+  return (
+    <div className="id-tilt" ref={tiltRef} data-id-tilt>
       <div className="id-enter" ref={enterRef}>
-        <div className="id-card-wrap" data-cursor="hover">
-          <div className="id-card">
-            <div className="id-card__sheen" aria-hidden="true" />
+        <div className="id-card-wrap" data-cursor="hover" tabIndex="0" role="group" aria-label="Draggable ID card. Use arrow keys to move it.">
+          <div className={`id-card${flipped ? ' is-flipped' : ''}`}>
+            <div className="id-card__inner">
+              <article className="id-card__face id-card__face--front" aria-hidden={flipped} inert={flipped}>
+                <div className="id-card__sheen" aria-hidden="true" />
 
-            <div className="id-card__slot" aria-hidden="true">
-              <span />
-            </div>
+                <div className="id-card__slot" aria-hidden="true">
+                  <span />
+                </div>
 
-            <span className="id-card__index id-card__index--tl" aria-hidden="true">
-              {data.cornerRank}
-              <Suit name={data.cornerSuit} />
-            </span>
-            <span className="id-card__index id-card__index--br" aria-hidden="true">
-              {data.cornerRank}
-              <Suit name={data.cornerSuit} />
-            </span>
+                <span className="id-card__index id-card__index--tl" aria-hidden="true">
+                  {data.cornerRank}
+                  <Suit name={data.cornerSuit} />
+                </span>
+                <span className="id-card__index id-card__index--br" aria-hidden="true">
+                  {data.cornerRank}
+                  <Suit name={data.cornerSuit} />
+                </span>
 
-            <header className="id-card__head">
-              <span className="id-card__brand">{data.brand}</span>
-              <span className="id-card__series">{data.series}</span>
-            </header>
+                <header className="id-card__head">
+                  <span className="id-card__brand">{data.brand}</span>
+                  <span className="id-card__series">{data.series}</span>
+                </header>
 
-            <figure className="id-card__photo">
-              <div className="id-card__photo-frame">
-                <img
-                  src={profile.src}
-                  srcSet={profile.srcSet}
-                  sizes={profile.sizes}
-                  alt={profile.alt}
-                  width="600"
-                  height="800"
-                  decoding="async"
-                  fetchPriority="high"
-                />
-                <span className="id-card__photo-shade" aria-hidden="true" />
-              </div>
-              <CardChip />
-              <figcaption className="id-card__photo-caption">
-                <Suit name={data.cornerSuit} />
-                <span>Visual Storyteller</span>
-              </figcaption>
-              <CardSeal />
-            </figure>
+                <figure className="id-card__photo">
+                  <div className="id-card__photo-frame">
+                    <img
+                      src={profile.src}
+                      srcSet={profile.srcSet}
+                      sizes={profile.sizes}
+                      alt={profile.alt}
+                      width="600"
+                      height="800"
+                      decoding="async"
+                      fetchPriority="high"
+                    />
+                    <span className="id-card__photo-shade" aria-hidden="true" />
+                  </div>
+                  <CardChip />
+                  <figcaption className="id-card__photo-caption">
+                    <Suit name={data.cornerSuit} />
+                    <span>Visual Storyteller</span>
+                  </figcaption>
+                  <CardSeal />
+                </figure>
 
-            <div className="id-card__body">
-              <p className="id-card__name">{data.name}</p>
-              <p className="id-card__role">{data.role}</p>
-              <div className="id-card__specialties">
-                {data.specialties.map((item) => (
-                  <span className="chip" key={item}>
-                    <span className="id-card__pip" aria-hidden="true" />
-                    {item}
+                <div className="id-card__body">
+                  <p className="id-card__name">{data.name}</p>
+                  <p className="id-card__role">{data.role}</p>
+                  <div className="id-card__specialties">
+                    {data.specialties.map((item) => (
+                      <span className="chip" key={item}>
+                        <span className="id-card__pip" aria-hidden="true" />
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <footer className="id-card__foot">
+                  <span>{data.footerLeft}</span>
+                  <span className="id-card__barcode" aria-hidden="true">
+                    {Array.from({ length: 26 }).map((_, index) => (
+                      <i key={index} />
+                    ))}
                   </span>
-                ))}
-              </div>
-            </div>
+                </footer>
+                <CardFlipButton flipped={flipped} onClick={onFlip} side="front" />
+              </article>
 
-            <footer className="id-card__foot">
-              <span>{data.footerLeft}</span>
-              <span className="id-card__barcode" aria-hidden="true">
-                {Array.from({ length: 26 }).map((_, index) => (
-                  <i key={index} />
-                ))}
-              </span>
-            </footer>
+              <article className="id-card__face id-card__face--back" aria-hidden={!flipped} inert={!flipped}>
+                <div className="id-card__slot" aria-hidden="true">
+                  <span />
+                </div>
+                <span className="id-card__index id-card__index--tl" aria-hidden="true">
+                  A <Suit name="spade" />
+                </span>
+                <span className="id-card__index id-card__index--br" aria-hidden="true">
+                  A <Suit name="spade" />
+                </span>
+                <div className="king-card__heading">HEY ARYA · EST. MMXXIV</div>
+                <div className="king-card__frame">
+                  <img
+                    className="king-card__portrait"
+                    src="/media/profile/ace-of-spades-king-portrait.png"
+                    alt="Ace of Spades playing-card portrait of a king"
+                    width="1024"
+                    height="1536"
+                    decoding="async"
+                  />
+                </div>
+                <div className="king-card__title">ACE OF SPADES</div>
+                <div className="king-card__subtitle">THE CREATIVE · THE CURIOUS</div>
+                <CardFlipButton flipped={flipped} onClick={onFlip} side="back" />
+              </article>
+            </div>
           </div>
         </div>
       </div>
@@ -310,6 +391,28 @@ export function Home() {
   const swingRef = useRef(null);
   const tiltRef = useRef(null);
   const enterRef = useRef(null);
+  const lanyardRef = useRef(null);
+  const strapPathRef = useRef(null);
+  const dragRef = useRef({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    pointerX: 0,
+    pointerY: 0,
+  });
+  const physicsRef = useRef({
+    x: 0,
+    y: 0,
+    rotation: 0,
+    vx: 0,
+    vy: 0,
+    vRotation: 0,
+    targetX: 0,
+    targetY: 0,
+    targetRotation: 0,
+  });
+  const [flipped, setFlipped] = useState(false);
 
   /* Cinematic entrance (once per mount) */
   useGSAP(
@@ -396,94 +499,136 @@ export function Home() {
     { scope: rootRef },
   );
 
-  /* Pointer-reactive swing on desktop; gentle sway on touch devices */
+  /* Spring physics keep the badge attached while it is dragged or released. */
   useGSAP(
     () => {
-      const swing = swingRef.current;
       const tilt = tiltRef.current;
-      if (!swing || !tilt) return undefined;
+      const lanyard = lanyardRef.current;
+      const path = strapPathRef.current;
+      if (!tilt || !lanyard || !path) return undefined;
 
-      const mm = gsap.matchMedia();
+      const state = physicsRef.current;
+      const setX = gsap.quickSetter(tilt, 'x', 'px');
+      const setRotation = gsap.quickSetter(tilt, 'rotation', 'deg');
+      const tick = () => {
+        const dt = Math.min(gsap.ticker.deltaRatio(60) / 60, 0.04);
+        const drag = dragRef.current;
 
-      mm.add(
-        '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',
-        () => {
-          const section = rootRef.current;
-          if (!section) return undefined;
+        state.vx += ((state.targetX - state.x) * 66 - state.vx * 13) * dt;
+        state.vy += ((state.targetY - state.y) * 58 - state.vy * 12) * dt;
+        state.vRotation +=
+          ((state.targetRotation - state.rotation) * 62 - state.vRotation * 13) * dt;
+        state.x += state.vx * dt;
+        state.y += state.vy * dt;
+        state.rotation += state.vRotation * dt;
 
-          const swingRotate = gsap.quickTo(swing, 'rotation', {
-            duration: 1.1,
-            ease: 'power3.out',
-          });
-          const tiltRotate = gsap.quickTo(tilt, 'rotation', {
-            duration: 0.7,
-            ease: 'power3.out',
-          });
-          const tiltX = gsap.quickTo(tilt, 'x', {
-            duration: 0.9,
-            ease: 'power3.out',
-          });
+        if (!drag.active && Math.abs(state.x) < 0.08 && Math.abs(state.y) < 0.08) {
+          state.x = 0;
+          state.y = 0;
+        }
+        setX(state.x);
+        setRotation(state.rotation);
 
-          const onMove = (event) => {
-            const rect = section.getBoundingClientRect();
-            const nx = Math.max(
-              -1,
-              Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2),
-            );
-            const ny = Math.max(
-              -1,
-              Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2),
-            );
-            swingRotate(nx * 3.4);
-            tiltRotate(nx * 1.5 - ny * 0.5);
-            tiltX(nx * 9);
-          };
-
-          const onLeave = () => {
-            swingRotate(0);
-            tiltRotate(0);
-            tiltX(0);
-          };
-
-          section.addEventListener('pointermove', onMove, { passive: true });
-          section.addEventListener('pointerleave', onLeave);
-
-          return () => {
-            section.removeEventListener('pointermove', onMove);
-            section.removeEventListener('pointerleave', onLeave);
-          };
-        },
-      );
-
-      mm.add(
-        '(prefers-reduced-motion: no-preference) and (hover: none)',
-        () => {
-          const sway = gsap.to(swing, {
-            rotation: 1.7,
-            duration: 2.9,
-            ease: 'sine.inOut',
-            repeat: -1,
-            yoyo: true,
-          });
-          const drift = gsap.to(tilt, {
-            x: 4,
-            rotation: 0.8,
-            duration: 3.6,
-            ease: 'sine.inOut',
-            repeat: -1,
-            yoyo: true,
-          });
-          return () => {
-            sway.kill();
-            drift.kill();
-          };
-        },
-      );
-
-      return () => mm.revert();
+        path.setAttribute(
+          'd',
+          `M120 0 C${120 + state.x * 0.12} 92 ${120 + state.x * 0.72} 214 ${120 + state.x} 300`,
+        );
+        lanyard.style.setProperty('--lanyard-stretch', `${state.y}px`);
+        lanyard.style.setProperty('--lanyard-pull-x', `${state.x}px`);
+      };
+      gsap.ticker.add(tick);
+      return () => gsap.ticker.remove(tick);
     },
     { scope: rootRef },
   );
+
+  const getDragLimits = () => {
+    const card = tiltRef.current;
+    if (!card) return { x: 0, y: 0 };
+    const rect = card.getBoundingClientRect();
+    const currentX = physicsRef.current.x;
+    const maxX = Math.max(
+      0,
+      Math.min(
+        190,
+        rect.left - currentX - 12,
+        window.innerWidth - (rect.right - currentX) - 12,
+      ),
+    );
+    const strapLength =
+      lanyardRef.current.querySelector('.lanyard__strap').getBoundingClientRect().height -
+      physicsRef.current.y;
+    return { x: maxX, minY: Math.max(-72, 48 - strapLength), y: 210 };
+  };
+
+  const handlePointerDown = (event) => {
+    if (event.target.closest('button')) return;
+    const state = physicsRef.current;
+    const drag = dragRef.current;
+    drag.active = true;
+    drag.pointerId = event.pointerId;
+    drag.pointerX = event.clientX;
+    drag.pointerY = event.clientY;
+    drag.startX = state.x;
+    drag.startY = state.y;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+
+  const handlePointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    const state = physicsRef.current;
+    const limits = getDragLimits();
+    state.targetX = gsap.utils.clamp(
+      -limits.x,
+      limits.x,
+      drag.startX + event.clientX - drag.pointerX,
+    );
+    state.targetY = gsap.utils.clamp(
+      limits.minY,
+      limits.y,
+      drag.startY + event.clientY - drag.pointerY,
+    );
+    state.targetRotation = gsap.utils.clamp(-22, 22, state.targetX * 0.035);
+  };
+
+  const handlePointerUp = (event) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    drag.active = false;
+    drag.pointerId = null;
+    const state = physicsRef.current;
+    state.targetX = 0;
+    state.targetY = 0;
+    state.targetRotation = 0;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleCardKeyDown = (event) => {
+    if (event.target.closest('button')) return;
+    const movement = 20;
+    const limits = getDragLimits();
+    const state = physicsRef.current;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      state.targetX = gsap.utils.clamp(
+        -limits.x,
+        limits.x,
+        state.targetX + (event.key === 'ArrowLeft' ? -movement : movement),
+      );
+      state.targetRotation = gsap.utils.clamp(-22, 22, state.targetX * 0.035);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      state.targetY = gsap.utils.clamp(
+        limits.minY,
+        limits.y,
+        state.targetY + (event.key === 'ArrowUp' ? -movement : movement),
+      );
+    }
+  };
 
   const handleNav = (event, id) => {
     event.preventDefault();
@@ -502,12 +647,8 @@ export function Home() {
           </p>
 
           <h1 className="hero__title" id="hero-title">
-            <span className="hero__title-line">{home.titleLead}</span>{' '}
-            <span className="hero__title-line hero__title-line--accent">
-              <em>{home.titleAccent}</em>
-              <span className="hero__title-dot" aria-hidden="true">
-                .
-              </span>
+            <span className="hero__title-line">
+              {home.titleLead} <em>{home.titleAccent}</em>
             </span>
           </h1>
 
@@ -551,10 +692,26 @@ export function Home() {
             <div className="id-swing" ref={swingRef}>
               <Lanyard
                 text={home.lanyard.text}
-                suit={home.lanyard.suit}
-                repeat={home.lanyard.repeat}
+                rootRef={lanyardRef}
+                pathRef={strapPathRef}
               />
-              <IdCard data={home.idCard} profile={home.profile} enterRef={enterRef} />
+              <div
+                className="id-drag-surface"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onKeyDown={handleCardKeyDown}
+              >
+                <IdCard
+                  data={home.idCard}
+                  profile={home.profile}
+                  enterRef={enterRef}
+                  tiltRef={tiltRef}
+                  flipped={flipped}
+                  onFlip={() => setFlipped((value) => !value)}
+                />
+              </div>
             </div>
           </div>
         </div>
