@@ -21,6 +21,10 @@ export const home = {
     sizes: '(max-width: 899px) 58vw, 280px',
     alt: 'Portrait of Arya in a white shirt at the beach',
   },
+  cardBack: {
+    src: '/media/cards/ace-of-spades-king-portrait.webp',
+    alt: 'Ace of Spades King Portrait playing card',
+  },
   idCard: {
     brand: 'HEY ARYA',
     series: 'ID Card · No. 01',

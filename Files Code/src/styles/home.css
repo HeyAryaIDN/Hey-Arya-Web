@@ -42,16 +42,15 @@
   line-height: 0.93;
   letter-spacing: -0.025em;
   color: var(--c-ivory);
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .hero__title-line {
-  display: block;
+  display: inline-block;
   will-change: transform, opacity;
 }
 
 .hero__title-line--accent {
-  margin-top: 0.015em;
   padding-bottom: 0.07em;
   padding-right: 0.06em;
 }
@@ -285,7 +284,7 @@
 .id-card--back {
   padding: 0;
   transform: rotateY(180deg);
-  background: #efe2c8;
+  background: var(--c-ivory);
 }
 
 /* Metallic gradient rim */
@@ -323,14 +322,18 @@
   display: none;
 }
 
-/* King of Hearts court artwork fills the whole back face */
-.id-back__art {
+/* Ace of Spades King Portrait — complete, uncropped on the back face */
+.id-back__img {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: 50% 50%;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* In-card flip control — present on both faces, hidden face is inert */
