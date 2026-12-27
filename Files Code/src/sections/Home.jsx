@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { gsap, useGSAP } from '../animations/gsap';
 import { Icon } from '../components/Icons';
+import { RoyalCharacter } from '../components/RoyalCharacters';
 import { Suit, getSuitGlyph } from '../components/Suit';
 import { home } from '../data/home';
 import { useSound } from '../sound/SoundProvider';
@@ -1081,7 +1082,16 @@ export function Home() {
   };
 
   return (
-    <section id="home" className="hero" ref={rootRef} aria-labelledby="hero-title">
+    <section
+      id="home"
+      className="hero"
+      ref={rootRef}
+      data-cinema="home"
+      aria-labelledby="hero-title"
+    >
+      <div className="royal-character royal-character--king" aria-hidden="true">
+        <RoyalCharacter character="king" />
+      </div>
       <div className="hero__inner container">
         <div className="hero__content">
           <p className="eyebrow hero__eyebrow">

@@ -8,6 +8,7 @@ import {
 import { gsap, useGSAP } from '../animations/gsap';
 import { Icon } from '../components/Icons';
 import { CardBackArt } from '../components/Ornaments';
+import { RoyalCharacter } from '../components/RoyalCharacters';
 import { Suit } from '../components/Suit';
 import { portfolio } from '../data/portfolio';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
@@ -566,9 +567,13 @@ export function Portfolio() {
     <section
       id="portfolio"
       className="section portfolio"
+      data-cinema="portfolio"
       aria-labelledby="portfolio-title"
       ref={rootRef}
     >
+      <div className="royal-character royal-character--jack" aria-hidden="true">
+        <RoyalCharacter character="jack" />
+      </div>
       <div className="container">
         <div className="section-head section-head--wide" data-reveal>
           <p className="eyebrow">

@@ -5,6 +5,7 @@ import { SoundProvider } from './sound/SoundProvider';
 
 import './styles/global.css';
 import './styles/chrome.css';
+import './styles/royal.css';
 import './styles/navbar.css';
 import './styles/gearmenu.css';
 import './styles/home.css';

@@ -26,7 +26,11 @@ export function Footer() {
   };
 
   return (
-    <footer className="site-footer" aria-labelledby="footer-heading">
+    <footer
+      className="site-footer"
+      data-cinema="footer"
+      aria-labelledby="footer-heading"
+    >
       <h2 id="footer-heading" className="sr-only">
         Site footer
       </h2>

@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../animations/gsap';
 import { Icon } from '../components/Icons';
 import { CardBackArt } from '../components/Ornaments';
+import { RoyalCharacter } from '../components/RoyalCharacters';
 import { Suit } from '../components/Suit';
 import { about } from '../data/about';
 
@@ -367,7 +368,15 @@ export function About() {
   );
 
   return (
-    <section id="about" className="section about" aria-labelledby="about-title">
+    <section
+      id="about"
+      className="section about"
+      data-cinema="about"
+      aria-labelledby="about-title"
+    >
+      <div className="royal-character royal-character--queen" aria-hidden="true">
+        <RoyalCharacter character="queen" />
+      </div>
       <div className="container" ref={rootRef}>
         <div className="section-head section-head--wide" data-reveal>
           <p className="eyebrow">

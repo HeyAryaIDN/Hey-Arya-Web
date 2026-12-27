@@ -4,7 +4,9 @@
    ========================================================================== */
 :root {
   /* Core palette */
-  --c-obsidian: #08090d;
+  --c-obsidian: #000000;
+  --c-midnight: #0c1b3c;
+  --c-lime: #c6f432;
   --c-charcoal: #171a22;
   --c-card: #101116;
   --c-ivory: #f4f1ea;

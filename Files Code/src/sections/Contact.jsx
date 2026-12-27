@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Icon } from '../components/Icons';
+import { RoyalCharacter } from '../components/RoyalCharacters';
 import { Suit } from '../components/Suit';
 import { contact } from '../data/contact';
 import { site } from '../data/site';
@@ -172,7 +173,15 @@ export function Contact() {
   const isSending = status === 'sending';
 
   return (
-    <section id="contact" className="section contact" aria-labelledby="contact-title">
+    <section
+      id="contact"
+      className="section contact"
+      data-cinema="contact"
+      aria-labelledby="contact-title"
+    >
+      <div className="royal-character royal-character--joker" aria-hidden="true">
+        <RoyalCharacter character="joker" />
+      </div>
       <div className="container contact__grid">
         <div className="contact__info">
           <div className="section-head contact__head" data-reveal>

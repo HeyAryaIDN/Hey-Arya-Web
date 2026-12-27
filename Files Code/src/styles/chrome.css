@@ -55,6 +55,19 @@
   );
 }
 
+.ambient__glow--midnight {
+  width: min(1000px, 110vw);
+  height: min(900px, 100vh);
+  bottom: -30vh;
+  right: -28vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(12, 27, 60, 0.52),
+    rgba(12, 27, 60, 0.14) 55%,
+    transparent 76%
+  );
+}
+
 /* Faint diamond lattice */
 .ambient__lattice {
   position: absolute;
@@ -106,6 +119,84 @@
   font-size: clamp(300px, 38vw, 580px);
   color: rgba(184, 32, 50, 0.07);
   transform: rotate(12deg);
+}
+
+/* ---- Floating playing cards (depth field) -------------------------------- */
+.ambient__floating-cards {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  pointer-events: none;
+}
+
+.float-card {
+  position: absolute;
+  display: block;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.5);
+  opacity: var(--card-opacity);
+  transform: rotate(var(--card-rot));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.float-card__drift,
+.float-card__face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.float-card__face {
+  position: relative;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #f7f4ec, #d7d4cd);
+  border: 1px solid rgba(198, 244, 50, 0.35);
+  box-shadow:
+    0 8px 20px -8px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px rgba(20, 21, 27, 0.12);
+  backface-visibility: visible;
+}
+
+.float-card__index {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: calc(var(--card-w) * 0.26);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--trail-suit-color, #14151b);
+}
+
+.float-card__suit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: calc(var(--card-w) * 0.55);
+  line-height: 1;
+}
+
+.float-card--heart .float-card__index,
+.float-card--heart .float-card__suit,
+.float-card--diamond .float-card__index,
+.float-card--diamond .float-card__suit {
+  color: #b82032;
+}
+
+.float-card--spade .float-card__index,
+.float-card--spade .float-card__suit,
+.float-card--club .float-card__index,
+.float-card--club .float-card__suit {
+  color: #14151b;
+}
+
+@media (max-width: 719.98px) {
+  .float-card:nth-child(n + 9) {
+    display: none;
+  }
 }
 
 /* Film grain */
@@ -196,6 +287,56 @@
 
   .cursor.is-hidden {
     opacity: 0 !important;
+  }
+
+  /* Playing-card distribution trail */
+  .cursor__trail {
+    position: fixed;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    perspective: 800px;
+  }
+
+  .trail-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 22px;
+    height: 32px;
+    border-radius: 3px;
+    background: linear-gradient(150deg, #f9f6ef 0%, #e2dfd7 100%);
+    border: 1px solid rgba(20, 21, 27, 0.6);
+    box-shadow:
+      0 6px 14px -6px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(198, 244, 50, 0.28);
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+
+  .trail-card__corner {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 7px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--trail-suit-color, #14151b);
+  }
+
+  .trail-card__suit {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--trail-suit-color, #14151b);
   }
 }
 
