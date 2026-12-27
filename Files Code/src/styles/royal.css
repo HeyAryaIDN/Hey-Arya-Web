@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Royal playing-card characters — layered, atmospheric section motifs
+   Each section features a single character placed for depth without
+   obstructing content, links or controls.
+   ========================================================================== */
+
+[data-cinema] {
+  overflow-x: clip;
+}
+
+[data-cinema] > .container,
+[data-cinema] > .hero__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.royal-character {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+}
+
+.royal-character__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  filter:
+    drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 32px rgba(12, 27, 60, 0.42));
+}
+
+/* King — emerging behind the ID card on the right edge of the hero */
+.royal-character--king {
+  width: clamp(220px, 25vw, 390px);
+  right: -7vw;
+  top: 14%;
+  opacity: 0.24;
+  transform: rotate(9deg);
+}
+
+/* Queen — left edge of About, behind the fan of court cards */
+.royal-character--queen {
+  width: clamp(200px, 22vw, 350px);
+  left: -8vw;
+  top: 14%;
+  opacity: 0.2;
+  transform: rotate(-10deg);
+}
+
+/* Jack — right edge of Portfolio, framing the card collections */
+.royal-character--jack {
+  width: clamp(190px, 20vw, 320px);
+  right: -8vw;
+  top: 8%;
+  opacity: 0.17;
+  transform: rotate(8deg);
+}
+
+/* Joker — lower-left of Contact, behind the channels and form */
+.royal-character--joker {
+  width: clamp(190px, 21vw, 330px);
+  left: -8vw;
+  bottom: -4%;
+  opacity: 0.16;
+  transform: rotate(-8deg);
+  mask-image: linear-gradient(0deg, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 72%, transparent 100%);
+}
+
+@media (max-width: 899.98px) {
+  .royal-character--king {
+    right: -14vw;
+    top: 22%;
+    opacity: 0.16;
+  }
+
+  .royal-character--queen {
+    left: -15vw;
+    opacity: 0.14;
+  }
+
+  .royal-character--jack {
+    right: -15vw;
+    opacity: 0.12;
+  }
+
+  .royal-character--joker {
+    left: -15vw;
+    opacity: 0.12;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .royal-character {
+    width: 190px;
+  }
+
+  .royal-character--king {
+    right: -24vw;
+    top: 34%;
+    opacity: 0.12;
+  }
+
+  .royal-character--queen {
+    left: -25vw;
+    top: 10%;
+    opacity: 0.1;
+  }
+
+  .royal-character--jack {
+    right: -25vw;
+    opacity: 0.09;
+  }
+
+  .royal-character--joker {
+    left: -26vw;
+    opacity: 0.09;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-character {
+    opacity: 0.12;
+  }
+}
