@@ -7,16 +7,23 @@
  *
  * - `poster` / `video`: paths under /public (e.g. "/media/portfolio/...").
  *   Omit `poster` to show the illustrated card-back placeholder.
+ * - `imageFit: 'contain'`: display a poster at its natural aspect ratio without
+ *   cropping (used for certificates), with a click-to-expand full-size view.
  * - `url`: the external Google Drive / GitHub destination opened by
  *   "View Detail". Leave it as `null` when no link has been supplied yet —
  *   the card will show a clearly non-interactive "link not added" state
  *   instead of a broken or invented link.
  *
- * The five videography items use the supplied portfolio videos; their
- * descriptions are intentionally factual to what is visible in each clip.
- * No certificates have been supplied yet, so those lists are empty and the
- * gallery shows an honest empty state.
+ * The five videography items use the supplied portfolio videos with their
+ * original audio; their descriptions are intentionally factual to what is
+ * visible in each clip. The videography achievement is listed under
+ * certificates.
  */
+const VIDEOGRAPHY_DETAIL_URL =
+  'https://drive.google.com/drive/folders/1JyLegvXlxCW95XzCuwG16EAeB1GRpDTk?usp=drive_link';
+const VIDEOGRAPHY_CERTIFICATE_URL =
+  'https://drive.google.com/drive/folders/1FV0sNy8qVaYDjVNSSyS9wb11sbm9Q4kA?usp=drive_link';
+
 export const portfolio = {
   eyebrow: 'Portfolio',
   titleLead: 'Selected',
@@ -50,7 +57,7 @@ export const portfolio = {
           stack: ['Video Editing', 'Captions', 'Sound Sync'],
           poster: '/media/portfolio/project-1-poster.webp',
           video: '/media/portfolio/project-1-preview.mp4',
-          url: null,
+          url: VIDEOGRAPHY_DETAIL_URL,
           alt: 'Preview frame from a short-form comedy edit featuring a chef in white attire',
         },
         {
@@ -63,7 +70,7 @@ export const portfolio = {
           stack: ['Video Editing', 'Colour Grading', 'Typography'],
           poster: '/media/portfolio/project-2-poster.webp',
           video: '/media/portfolio/project-2-preview.mp4',
-          url: null,
+          url: VIDEOGRAPHY_DETAIL_URL,
           alt: 'Preview frame from a story-driven short with purple-graded interview footage',
         },
         {
@@ -76,7 +83,7 @@ export const portfolio = {
           stack: ['Video Editing', 'Text Animation', 'Pacing'],
           poster: '/media/portfolio/project-3-poster.webp',
           video: '/media/portfolio/project-3-preview.mp4',
-          url: null,
+          url: VIDEOGRAPHY_DETAIL_URL,
           alt: 'Preview frame from an awareness video showing a presenter in a dark shirt',
         },
         {
@@ -89,7 +96,7 @@ export const portfolio = {
           stack: ['Event Coverage', 'Video Editing', 'Recap'],
           poster: '/media/portfolio/project-4-poster.webp',
           video: '/media/portfolio/project-4-preview.mp4',
-          url: null,
+          url: VIDEOGRAPHY_DETAIL_URL,
           alt: 'Preview frame from event coverage showing a speaker at a podium',
         },
         {
@@ -102,11 +109,26 @@ export const portfolio = {
           stack: ['Interview Editing', 'B-Roll', 'Titles'],
           poster: '/media/portfolio/project-5-poster.webp',
           video: '/media/portfolio/project-5-preview.mp4',
-          url: null,
+          url: VIDEOGRAPHY_DETAIL_URL,
           alt: 'Preview frame from a profile video showing an interview subject in a lounge',
         },
       ],
-      certificates: [],
+      certificates: [
+        {
+          id: 'piagam-juara-3-pantai-jodo-2026',
+          type: 'Certificate',
+          title:
+            'Piagam Juara 3 lomba video kreatif AI pantai jodo kabupaten batang tahun 2026',
+          description:
+            'Piagam Penghargaan dari Bupati Batang untuk Muhammad Arya Hibatullah (SMAN 1 Gringsing) sebagai Juara 3 Lomba Video Kreatif AI tingkat Kabupaten Batang dengan tema "Pesona Pantai Jodo", 15 Agustus 2026.',
+          meta: 'Certificate · 2026',
+          stack: ['Juara 3', 'Video Kreatif AI', 'Pantai Jodo'],
+          poster: '/media/portfolio/piagam-juara-3-pantai-jodo-2026.jpg',
+          imageFit: 'contain',
+          url: VIDEOGRAPHY_CERTIFICATE_URL,
+          alt: 'Piagam Penghargaan Juara 3 Lomba Video Kreatif AI tingkat Kabupaten Batang dengan tema "Pesona Pantai Jodo" atas nama Muhammad Arya Hibatullah',
+        },
+      ],
       certificatesEmpty:
         'Certificates will be listed here once they are published. Nothing has been added yet.',
     },

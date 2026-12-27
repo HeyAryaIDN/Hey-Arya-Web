@@ -17,23 +17,54 @@ import { useSound } from '../sound/SoundProvider';
 /* Work card                                                           */
 /* ------------------------------------------------------------------ */
 
-function WorkCard({ item, kind, onAction }) {
+function WorkCard({ item, kind, onAction, onZoom }) {
   const [previewing, setPreviewing] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const videoRef = useRef(null);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
   const hasVideo = Boolean(item.video);
   const hasLink = Boolean(item.url);
   const hasPoster = Boolean(item.poster);
+  const isContainedImage = item.imageFit === 'contain';
+  const isZoomable = isContainedImage && hasPoster && Boolean(onZoom);
+
+  /* Play using the visitor's sound preference. Browsers can block unmuted
+     playback on hover (not a user gesture), so fall back to muted playback
+     and let the sound control enable audio on a direct click/tap. */
+  const playPreview = useCallback(async (video, wantSound) => {
+    video.muted = !wantSound;
+    try {
+      await video.play();
+      return !video.muted;
+    } catch {
+      if (!wantSound) return null;
+      video.muted = true;
+      try {
+        await video.play();
+        return false;
+      } catch {
+        return null;
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) return undefined;
+    let cancelled = false;
 
     if (previewing) {
-      video.muted = true;
-      const attempt = video.play();
-      if (attempt && typeof attempt.catch === 'function') {
-        attempt.catch(() => setPreviewing(false));
-      }
+      playPreview(video, soundOnRef.current)
+        .then((playingWithSound) => {
+          if (cancelled) return;
+          if (playingWithSound === null) {
+            setPreviewing(false);
+          } else if (!playingWithSound) {
+            setSoundOn(false);
+          }
+        })
+        .catch(() => {});
     } else {
       video.pause();
       try {
@@ -42,7 +73,11 @@ function WorkCard({ item, kind, onAction }) {
         /* metadata not ready yet */
       }
     }
-  }, [previewing]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [previewing, playPreview]);
 
   const handlePointerEnter = (event) => {
     if (!hasVideo || event.pointerType !== 'mouse') return;
@@ -60,28 +95,66 @@ function WorkCard({ item, kind, onAction }) {
     setPreviewing((value) => !value);
   };
 
+  const toggleSound = () => {
+    if (!hasVideo) return;
+    onAction();
+    const next = !soundOn;
+    setSoundOn(next);
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !next;
+    if (next && previewing && video.paused) {
+      playPreview(video, true)
+        .then((playingWithSound) => {
+          if (playingWithSound === false) setSoundOn(false);
+        })
+        .catch(() => {});
+    }
+  };
+
   const typeLabel = item.type || (kind === 'certificates' ? 'Certificate' : 'Project');
 
+  const mediaVisual = hasPoster ? (
+    <img
+      className="work-card__poster"
+      src={item.poster}
+      alt={item.alt || `${item.title} preview`}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  ) : (
+    <div className="work-card__placeholder" role="img" aria-label={item.alt}>
+      <CardBackArt className="work-card__backart" />
+    </div>
+  );
+
   return (
-    <article className={`work-card${previewing ? ' is-previewing' : ''}`}>
+    <article
+      className={`work-card${previewing ? ' is-previewing' : ''}${
+        isContainedImage ? ' work-card--contain' : ''
+      }`}
+    >
       <div
         className="work-card__media"
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
       >
-        {hasPoster ? (
-          <img
-            className="work-card__poster"
-            src={item.poster}
-            alt={item.alt || `${item.title} preview`}
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
+        {isZoomable ? (
+          <button
+            type="button"
+            className="work-card__image-btn"
+            onClick={() => onZoom(item)}
+            aria-label={`View full-size image: ${item.title}`}
+          >
+            {mediaVisual}
+            <span className="work-card__zoom-hint" aria-hidden="true">
+              <Icon name="arrowUpRight" size={13} />
+              Full size
+            </span>
+          </button>
         ) : (
-          <div className="work-card__placeholder" role="img" aria-label={item.alt}>
-            <CardBackArt className="work-card__backart" />
-          </div>
+          mediaVisual
         )}
 
         {hasVideo && (
@@ -90,7 +163,6 @@ function WorkCard({ item, kind, onAction }) {
             className="work-card__video"
             src={item.video}
             poster={item.poster || undefined}
-            muted
             loop
             playsInline
             preload="none"
@@ -105,19 +177,37 @@ function WorkCard({ item, kind, onAction }) {
         </span>
 
         {hasVideo && (
-          <button
-            type="button"
-            className={`work-card__preview-btn${previewing ? ' is-on' : ''}`}
-            onClick={togglePreview}
-            aria-pressed={previewing}
-            aria-label={
-              previewing
-                ? `Pause muted preview of ${item.title}`
-                : `Play muted preview of ${item.title}`
-            }
-          >
-            <Icon name={previewing ? 'pause' : 'play'} size={15} />
-          </button>
+          <>
+            <button
+              type="button"
+              className={`work-card__sound-btn${soundOn ? ' is-on' : ''}`}
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={
+                soundOn
+                  ? `Mute sound for ${item.title}`
+                  : `Unmute sound for ${item.title}`
+              }
+              title={soundOn ? 'Mute video sound' : 'Unmute video sound'}
+            >
+              <Icon name={soundOn ? 'soundOn' : 'soundOff'} size={15} />
+            </button>
+            <button
+              type="button"
+              className={`work-card__preview-btn${previewing ? ' is-on' : ''}`}
+              onClick={togglePreview}
+              aria-pressed={previewing}
+              aria-label={
+                previewing
+                  ? `Pause preview of ${item.title}`
+                  : soundOn
+                    ? `Play preview with sound of ${item.title}`
+                    : `Play muted preview of ${item.title}`
+              }
+            >
+              <Icon name={previewing ? 'pause' : 'play'} size={15} />
+            </button>
+          </>
         )}
 
         <span className="work-card__fade" aria-hidden="true" />
@@ -177,7 +267,7 @@ function WorkCard({ item, kind, onAction }) {
 /* Horizontal collection (projects or certificates)                    */
 /* ------------------------------------------------------------------ */
 
-function Collection({ id, title, eyebrow, items, emptyText, kind, onAction }) {
+function Collection({ id, title, eyebrow, items, emptyText, kind, onAction, onZoom }) {
   const trackRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -279,7 +369,12 @@ function Collection({ id, title, eyebrow, items, emptyText, kind, onAction }) {
           <ul className="collection__track" ref={trackRef}>
             {items.map((item) => (
               <li className="collection__item" key={item.id}>
-                <WorkCard item={item} kind={kind} onAction={onAction} />
+                <WorkCard
+                  item={item}
+                  kind={kind}
+                  onAction={onAction}
+                  onZoom={onZoom}
+                />
               </li>
             ))}
           </ul>
@@ -304,6 +399,58 @@ function Collection({ id, title, eyebrow, items, emptyText, kind, onAction }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Full-size certificate view                                          */
+/* ------------------------------------------------------------------ */
+
+function CertificateLightbox({ item, onClose }) {
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="cert-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title}
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        className="cert-lightbox__close"
+        onClick={onClose}
+        aria-label="Close full-size certificate view"
+        ref={closeRef}
+      >
+        <Icon name="close" size={20} />
+      </button>
+      <figure
+        className="cert-lightbox__figure"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <img src={item.poster} alt={item.alt || item.title} />
+        <figcaption>
+          <Suit name="diamond" />
+          <span>{item.title}</span>
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Portfolio section                                                   */
 /* ------------------------------------------------------------------ */
 
@@ -311,6 +458,8 @@ export function Portfolio() {
   const { playClick } = useSound();
   const reducedMotion = usePrefersReducedMotion();
   const [activeId, setActiveId] = useState(portfolio.categories[0].id);
+  const [lightboxItem, setLightboxItem] = useState(null);
+  const closeLightbox = useCallback(() => setLightboxItem(null), []);
 
   const rootRef = useRef(null);
   const panelRef = useRef(null);
@@ -521,6 +670,7 @@ export function Portfolio() {
             items={activeCategory.projects}
             emptyText="No projects have been published in this category yet."
             onAction={playClick}
+            onZoom={setLightboxItem}
           />
 
           <Collection
@@ -531,9 +681,14 @@ export function Portfolio() {
             items={activeCategory.certificates}
             emptyText={activeCategory.certificatesEmpty}
             onAction={playClick}
+            onZoom={setLightboxItem}
           />
         </div>
       </div>
+
+      {lightboxItem && (
+        <CertificateLightbox item={lightboxItem} onClose={closeLightbox} />
+      )}
     </section>
   );
 }
